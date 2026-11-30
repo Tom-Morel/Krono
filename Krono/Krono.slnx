@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="krono.client/krono.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Krono.Server/Krono.Server.csproj" />
+</Solution>

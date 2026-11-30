@@ -1,0 +1,6 @@
+@Krono.Server_HostAddress = http://localhost:5299
+
+GET {{Krono.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
