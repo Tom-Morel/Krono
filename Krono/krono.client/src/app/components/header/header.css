@@ -1,0 +1,50 @@
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px;
+    background-color: rgb(229, 120, 42);
+}
+
+.app-logo {
+    flex: 1;
+    max-width: 100px;
+    display: block;
+    object-fit: contain;
+}
+
+.app-title {
+    flex: 1;
+    margin: 0;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.app-setting {
+    margin-left: auto;
+    width: fit-content;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background-color: #ffffff;
+    color: #111111;
+    padding: 24px;
+    border-radius: 8px;
+    min-width: 280px;
+    max-width: 90vw;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}

@@ -1,0 +1,13 @@
+<header class="app-header">
+  <img class="app-logo" width="100" height="50" src="/images/Logo.png" alt="Le logo de l'application" />
+  <h1 class="app-title">Krono</h1>
+  <button class="app-setting" type="button" (click)="ouvrirParametres()">Paramètres</button>
+</header>
+
+<div class="modal-backdrop" *ngIf="parametresOuverts">
+  <div class="modal-box">
+    <h2>Paramètres</h2>
+    <p>Contenu de la popup...</p>
+    <button type="button" (click)="fermerParametres()">Fermer</button>
+  </div>
+</div>
