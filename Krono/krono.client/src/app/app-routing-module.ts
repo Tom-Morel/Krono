@@ -6,10 +6,11 @@ import { AddActivity } from './pages/add-activity/add-activity';
 import { Activities } from './pages/activities/activities';
 
 const routes: Routes = [
-  { path: '', component: LoginPage },
-  { path: 'home_page', component: HomePage },
+  { path: 'login_page', component: LoginPage },
+  { path: '', component: HomePage },
   { path: 'add_activity', component: AddActivity },
-  { path: 'activities', component: Activities }
+  { path: 'activities', component: Activities },
+  { path: '**', redirectTo: '' }
 ];
 
 @NgModule({

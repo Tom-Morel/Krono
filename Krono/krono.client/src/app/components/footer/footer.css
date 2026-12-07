@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: black;
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 1000;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+  }

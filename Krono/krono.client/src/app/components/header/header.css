@@ -5,6 +5,11 @@
     gap: 16px;
     padding: 12px 20px;
     background-color: rgb(229, 120, 42);
+    position: fixed;
+    width: 100%;
+    box-sizing: border-box;
+    left: 0;
+    top: 0;
 }
 
 .app-logo {
