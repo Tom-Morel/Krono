@@ -1,0 +1,171 @@
+====================================================================
+EXPLICATION LIGNE PAR LIGNE : FICHIERS WEATHER & GPS
+====================================================================
+
+--------------------------------------------------------------------
+1. Krono/krono.client/src/app/models/weather.ts
+--------------------------------------------------------------------
+L1-10   : Interface HourlyForecast : décrit une prévision pour une heure précise :
+  L2    : time : date/heure ISO (ex: "2026-12-08T20:00").
+  L3    : hourLabel : texte affiché à l'écran ("20:00" ou "Maint.").
+  L4    : temp : température arrondie en °C.
+  L5    : precipProb : probabilité de pluie en %.
+  L6    : weatherCode : code météo numérique WMO.
+  L7    : icon : emoji météo associé.
+  L8    : label : libellé texte en français (ex: "Pluie").
+  L9    : isNow? : booléen optionnel indiquant si c'est l'heure actuelle.
+
+L12-22  : Interface DailyForecast : décrit une prévision pour une journée :
+  L13   : date : date brute ("2026-12-08").
+  L14   : dayLabel : nom du jour ("Aujourd'hui", "Mercredi"...).
+  L15   : dateLabel : date courte ("8 déc.").
+  L16   : tempMax : température maximale du jour.
+  L17   : tempMin : température minimale du jour.
+  L18   : precipProb : probabilité maximale de pluie du jour.
+  L19-21: weatherCode, icon, label : code WMO, icône et libellé du jour.
+
+L24-31  : Interface WeatherDashboardData : objet complet envoyé au composant WeatherComponent :
+  L25   : city : nom de la ville et du pays ("Rouen, France").
+  L26-28: currentTemp, currentIcon, currentLabel : météo actuelle.
+  L29   : hourly : tableau des 24 prochaines heures (HourlyForecast[]).
+  L30   : days : tableau des 7 prochains jours (DailyForecast[]).
+
+L33-40  : Interface OpenMeteoGeocodingResponse : forme de la réponse de l'API de recherche de ville (results? est un tableau optionnel contenant name, latitude, longitude, country).
+
+L42-60  : Interface OpenMeteoForecastResponse : forme brute renvoyée par l'API météo Open-Meteo :
+  L43-46: current? : température et code météo actuels.
+  L47-52: hourly : tableaux parallèles (time, temperature_2m, precipitation_probability, weather_code).
+  L53-59: daily : tableaux parallèles sur 7 jours (time, temp max, temp min, pluie max, weather_code).
+
+
+--------------------------------------------------------------------
+2. Krono/krono.client/src/app/utils/weather-code.ts
+--------------------------------------------------------------------
+L1      : Déclare et exporte la fonction getWeatherInfo(code: number) qui retourne { icon, label }.
+L2      : Si code === 0 -> soleil ("Ciel dégagé").
+L3      : Si code === 1 ou 2 -> nuage + soleil ("Éclaircies").
+L4      : Si code === 3 -> nuage ("Couvert").
+L5      : Si code === 45 ou 48 -> brouillard ("Brouillard").
+L6      : Si code entre 51 et 57 -> bruine ("Bruine").
+L7      : Si code entre 61 et 67 -> pluie ("Pluie").
+L8      : Si code entre 71 et 77 -> neige ("Neige").
+L9      : Si code entre 80 et 82 -> averses ("Averses").
+L10     : Si code entre 85 et 86 -> averses de neige ("Averses de neige").
+L11     : Si code >= 95 -> orage ("Orage").
+L12     : Sinon (tout autre code inconnu) -> thermomètre ("Variable").
+
+
+--------------------------------------------------------------------
+3. Krono/krono.client/src/app/services/weather.ts
+--------------------------------------------------------------------
+L1-11   : Imports : inject/Injectable d'Angular, HttpClient/HttpParams pour les requêtes HTTP, opérateurs RxJS (map, Observable, switchMap, throwError), les interfaces de models/weather.ts et getWeatherInfo.
+L13-14  : @Injectable({ providedIn: 'root' }) déclare WeatherService comme service global unique.
+L15     : Injecte HttpClient dans `this.http`.
+L16-17  : URLs des deux APIs publiques Open-Meteo (géocodage de ville et prévisions météo).
+
+L19-51  : Méthode getWeatherDashboard(city: string) :
+  L20-23: Construit les paramètres HTTP pour chercher la ville (name, count=1, language='fr').
+  L25   : Appelle l'API de géocodage en GET.
+  L26-30: switchMap récupère le premier résultat (geo.results?.[0]). S'il n'existe pas, renvoie une erreur "Ville introuvable".
+  L32-42: Prépare les paramètres météo avec latitude/longitude trouvées, données current/hourly/daily sur 7 jours et timezone='auto'.
+  L44-48: Appelle l'API forecast en GET, puis map() transforme la réponse brute via mapToDashboard().
+
+L53-128 : Méthode privée mapToDashboard(cityLabel, res) :
+  L55-56: Récupère l'heure actuelle formatée (ex: "2026-12-08T19") pour savoir où commencer les 24h.
+  L58-71: Transforme chaque entrée horaire brute en objet HourlyForecast (heure HH:mm, température arrondie, pluie, icône/libellé via getWeatherInfo).
+  L73-76: Trouve l'index de l'heure actuelle dans la liste (ou 0 si non trouvé).
+  L77-81: Coupe les 24 prochaines heures (.slice(startIndex, startIndex + 24)) et remplace le libellé du 1er élément par "Maint.".
+  L84-112: Transforme les 7 jours bruts en DailyForecast[] : découpe "YYYY-MM-DD" en Date locale, met "Aujourd'hui" pour i===0 ou le nom du jour avec majuscule, et formate la date courte ("8 déc.").
+  L114-118: Calcule la météo actuelle (code, icône, libellé, température arrondie) avec valeurs de secours si `current` est absent.
+  L120-127: Retourne l'objet final WeatherDashboardData.
+
+L130-133: formatLocalHourPrefix(date) : formate une Date locale en "YYYY-MM-DDTHH" avec des zéros devant (padStart).
+
+
+--------------------------------------------------------------------
+4. Krono/krono.client/src/app/components/weather/weather.ts
+--------------------------------------------------------------------
+L1-5    : Imports Angular (Component, computed, inject, OnInit, signal, CommonModule, FormsModule), WeatherService et WeatherDashboardData.
+L7-13   : Décorateur @Component : balise <app-weather>, composant standalone, utilise weather.html et weather.css.
+L14-15  : Classe WeatherComponent implémentant OnInit ; injecte WeatherService.
+L17     : daysExpanded = signal(false) : état réactif (replié/déplié) de la section 7 jours.
+L19-21  : toggleDays() : inverse l'état de daysExpanded.
+L23     : cityQuery = 'Rouen' : ville affichée par défaut dans le champ de recherche.
+L24-26  : Signaux réactifs pour les données météo (`data`), le chargement (`loading`) et les erreurs (`error`).
+L28-34  : `bounds = computed(...)` : calcule automatiquement le min-1 et max+1 de température sur les 7 jours pour dimensionner les barres de température.
+L36-38  : ngOnInit() : charge la météo de Rouen dès l'ouverture du composant.
+L40-57  : loadWeather() : nettoie `cityQuery` ; si non vide, passe `loading` à true, vide `error`, appelle `weatherService.getWeatherDashboard(trimmed)` et met à jour `data` (next) ou `error` (error), puis remet `loading` à false.
+L59-62  : barOffset(min) : calcule le décalage gauche (en %) de la barre de température d'un jour par rapport aux bornes globales.
+L64-67  : barWidth(min, max) : calcule la largeur (en %, minimum 12%) de la barre de température entre min et max.
+
+
+--------------------------------------------------------------------
+5. Krono/krono.client/src/app/models/gps-trip.ts
+--------------------------------------------------------------------
+L1      : Type SportType : liste fermée des sports autorisés ('marche' | 'course' | 'velo' | 'randonnee' | 'natation' | 'autre').
+L3-7    : Interface SportPreset : id du sport, libellé affiché, et MET (équivalent métabolique utilisé pour estimer les calories).
+L9-14   : Interface GpsPoint : un point GPS relevé (lat, lon, accuracy en mètres ou null, timestamp en ms).
+L16-28  : Interface SavedTrip : décrit une activité enregistrée dans l'historique (id, sport, sportLabel, startedAt, endedAt, distanceKm, pointsCount, durationSec, caloriesKcal, weightKg, points).
+
+
+--------------------------------------------------------------------
+6. Krono/krono.client/src/app/utils/haversine.ts
+--------------------------------------------------------------------
+L1      : Exporte haversineKm(lat1, lon1, lat2, lon2) qui calcule la distance à vol d'oiseau entre 2 points GPS.
+L2      : R = 6371 (rayon moyen de la Terre en km).
+L3      : toRad : fonction qui convertit des degrés en radians.
+L4-5    : dLat et dLon : différences de latitude et longitude en radians.
+L6-8    : Formule mathématique de Haversine (`a`).
+L9      : Retourne la distance finale en kilomètres : `R * 2 * atan2(sqrt(a), sqrt(1 - a))`.
+
+
+--------------------------------------------------------------------
+7. Krono/krono.client/src/app/services/gps-distance.ts
+--------------------------------------------------------------------
+L1-3    : Imports (Injectable, modèles GPS, fonction haversineKm).
+L5-6    : Clés localStorage pour sauvegarder les trajets (`gps_distance_trips_v2`) et le poids (`gps_user_weight_kg`).
+L8-15   : SPORT_PRESETS : tableau des 6 sports avec leur valeur MET de base.
+L17-19  : @Injectable({ providedIn: 'root' }) : service global ; expose `sports = SPORT_PRESETS`.
+L21-30  : Propriétés publiques d'état : sport sélectionné ('course'), poids (chargé du localStorage), startedAt (timestamp actuel), isRunning, elapsedSec, points, totalKm, accuracyMeters, statusMessage, trips (chargés du localStorage).
+L32-34  : Propriétés privées pour gérer les handles (`watchId` du GPS, `timerId` du chrono, `startTime`).
+L36-38  : currentSportPreset : retourne le SportPreset correspondant au sport sélectionné.
+L40-58  : effectiveMet : ajuste le MET en fonction de la vitesse moyenne (distance / heures) pour marche, course et vélo ; sinon renvoie le MET de base.
+L60-66  : caloriesKcal : formule `effectiveMet * weightKg * heures` (retourne 0 si durée ou poids <= 0).
+L68-70  : setSport(sport) : change le sport sélectionné.
+L72-77  : setWeightKg(weight) : vérifie que le poids est valide (entre 20 et 350 kg), le met à jour et le sauvegarde dans localStorage.
+L79-85  : toggleTracking() : démarre si arrêté, arrête si en cours.
+L87-125 : startTracking() :
+  L88-91: Vérifie que `navigator.geolocation` existe, sinon affiche un message d'erreur.
+  L93-99: Remet à zéro points, totalKm, elapsedSec, accuracyMeters, fixe `startedAt = Date.now()`, passe `isRunning = true` et met à jour `statusMessage`.
+  L101-106: Lance un `setInterval` toutes les secondes pour incrémenter `elapsedSec` depuis `startTime`.
+  L108-124: Lance `navigator.geolocation.watchPosition(...)` avec haute précision (`enableHighAccuracy: true`) :
+    - à chaque position reçue, appelle `addPoint(...)` et met à jour `statusMessage`.
+    - en cas d'erreur GPS, affiche `err.message`.
+L127-149: stopTracking() :
+  L128-130: Coupe le GPS et le chrono (`clearHandles()`), passe `isRunning = false`, calcule `endedAt`.
+  L132-146: Si au moins 2 points et distance > 0, OU durée > 0 : ajoute le trajet en tête de `this.trips` (`unshift`), sauvegarde dans `localStorage` et affiche un résumé.
+  L147-148: Sinon affiche "Arrêté (aucune donnée enregistrée).".
+L152-161: resetCurrent() : arrête tout et remet à zéro les compteurs + `startedAt = Date.now()`.
+L163-166: deleteTrip(index) : supprime un trajet de l'historique et sauvegarde.
+L168-192: exportCsv() : génère un fichier CSV avec tous les trajets (`date_debut`, `sport`, `distance_km`, `duree_sec`, `calories_kcal`, `poids_kg`, `points`) et déclenche son téléchargement (`activites-gps.csv`).
+L194-218: addPoint(lat, lon, accuracy, timestamp) :
+  L195-201: Met à jour `accuracyMeters` ; si la précision est > 35 m, ignore le point pour éviter les sauts GPS.
+  L203-210: S'il y a déjà un point précédent, calcule la distance via `haversineKm`. Si < 3 mètres (0.003 km), ignore le point (anti-bruit à l'arrêt) ; sinon ajoute à `totalKm`.
+  L212-217: Ajoute le point au tableau `this.points`.
+L220-229: clearHandles() : stoppe `navigator.geolocation.watchPosition` et le `setInterval` du chrono.
+L231-246: loadTrips() / saveTrips() / loadWeight() : lecture/écriture JSON dans `localStorage`.
+L249-252: timerIdToNumber(id) : fonction helper qui appelle `clearInterval(id)` et retourne `id`.
+
+
+--------------------------------------------------------------------
+8. Krono/krono.client/src/app/components/gps-distance-tracker/gps-distance-tracker.ts
+--------------------------------------------------------------------
+L1-5    : Imports Angular (Component, OnDestroy, inject, CommonModule, FormsModule), GpsDistanceService et SportType.
+L7-13   : @Component : balise <app-gps-distance-tracker>, standalone, lié à gps-distance-tracker.html et .css.
+L14-15  : Classe implémentant OnDestroy ; injecte `gps = inject(GpsDistanceService)` (public pour être utilisé directement dans le HTML).
+L17-21  : `get dateValue()` : formate `gps.startedAt` au format "YYYY-MM-DD" pour l'<input type="date" disabled>.
+L23-27  : `get timeValue()` : formate `gps.startedAt` au format "HH:mm" pour l'<input type="time" disabled>.
+L29-32  : `onSportChange(event)` : récupère la valeur du <select> et appelle `gps.setSport(val)`.
+L34-37  : `onWeightChange(event)` : lit le nombre saisi et appelle `gps.setWeightKg(val)`.
+L39-44  : `formatDuration(sec)` : convertit un nombre de secondes en "MM:SS" (ou "H:MM:SS" si >= 1 heure) pour l'affichage.
+L46-50  : `ngOnDestroy()` : si l'utilisateur quitte la page pendant qu'un suivi est en cours, arrête proprement le suivi GPS (`gps.stopTracking()`).

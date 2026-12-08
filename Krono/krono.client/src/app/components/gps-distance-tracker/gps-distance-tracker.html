@@ -1,23 +1,60 @@
 <div class="tracker">
-  <h1>Calculateur de distance GPS</h1>
+  <h1>Suivi GPS &amp; Calories</h1>
 
   <div class="card">
+    <div class="form-grid">
+      <label class="field">
+        <span>Sport</span>
+        <select [value]="gps.selectedSport" (change)="onSportChange($event)">
+          @for (sport of gps.sports; track sport.id) {
+          <option [value]="sport.id">{{ sport.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Poids (kg)</span>
+        <input type="number"
+               min="25"
+               max="300"
+               step="0.5"
+               [value]="gps.weightKg"
+               (input)="onWeightChange($event)" />
+      </label>
+
+      <label class="field">
+        <span>Date</span>
+        <input type="date"
+               [value]="dateValue"
+               disabled />
+      </label>
+
+      <label class="field">
+        <span>Heure</span>
+        <input type="time"
+               [value]="timeValue"
+               disabled />
+      </label>
+    </div>
+
     <div class="stats">
       <div class="stat-box">
         <div class="stat-label">Distance parcourue</div>
         <div class="stat-value km-main">{{ gps.totalKm.toFixed(3) }} km</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Points GPS retenus</div>
-        <div class="stat-value">{{ gps.points.length }}</div>
+        <div class="stat-label">Calories brûlées</div>
+        <div class="stat-value kcal-main">{{ gps.caloriesKcal | number:'1.0-0' }} kcal</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Précision GPS</div>
-        <div class="stat-value">{{ gps.accuracyMeters !== null ? '±' + gps.accuracyMeters + ' m' : '—' }}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Durée active</div>
+        <div class="stat-label">Durée</div>
         <div class="stat-value">{{ formatDuration(gps.elapsedSec) }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Points / Précision</div>
+        <div class="stat-value sub-stat">
+          {{ gps.points.length }} pts · {{ gps.accuracyMeters !== null ? '±' + gps.accuracyMeters + ' m' : '—' }}
+        </div>
       </div>
     </div>
 
@@ -36,35 +73,18 @@
   </div>
 
   <div class="card">
-    <h2 class="card-title">Points enregistrés sur le trajet</h2>
-    <div class="points-list">
-      @if (gps.points.length === 0) {
-      <span>Aucun point pour le moment.</span>
-      } @else {
-      @for (p of gps.points; track p.timestamp; let i = $index) {
-      <div>
-        #{{ i + 1 }} [{{ p.timestamp | date:'HH:mm:ss' }}]
-        {{ p.lat.toFixed(6) }}, {{ p.lon.toFixed(6) }}
-        @if (p.accuracy !== null) { <span>(±{{ p.accuracy }}m)</span> }
-      </div>
-      }
-      }
-    </div>
-  </div>
-
-  <div class="card">
     <div class="history-header">
-      <h2 class="card-title">Historique des trajets</h2>
+      <h2 class="card-title">Historique des activités</h2>
       <button type="button" class="btn-secondary btn-sm" (click)="gps.exportCsv()">Exporter CSV</button>
     </div>
     @if (gps.trips.length === 0) {
-    <div class="trip-meta">Aucun trajet enregistré.</div>
+    <div class="trip-meta">Aucune activité enregistrée.</div>
     } @else {
-    @for (t of gps.trips; track t.date; let i = $index) {
+    @for (t of gps.trips; track t.id; let i = $index) {
     <div class="trip-item">
       <div>
-        <strong>{{ t.distanceKm.toFixed(3) }} km</strong> · {{ t.pointsCount }} pts · {{ formatDuration(t.durationSec) }}
-        <div class="trip-meta">{{ t.date | date:'short' }}</div>
+        <strong>{{ t.sportLabel }}</strong> · {{ t.distanceKm.toFixed(3) }} km · {{ t.caloriesKcal }} kcal · {{ formatDuration(t.durationSec) }}
+        <div class="trip-meta">{{ t.startedAt | date:'short' }} · {{ t.pointsCount }} pts</div>
       </div>
       <button type="button" class="btn-secondary btn-delete" (click)="gps.deleteTrip(i)">Suppr.</button>
     </div>

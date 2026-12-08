@@ -1,0 +1,69 @@
+====================================================================
+DIFFÉRENCE ENTRE LES DOSSIERS : components, models, services, utils
+(dans Krono/krono.client/src/app/)
+====================================================================
+
+Dans une application Angular, on sépare le code par rôle pour que le projet reste propre, lisible et facile à maintenir.
+
+1. components/ (L'interface utilisateur / l'affichage)
+--------------------------------------------------------------------
+Rôle :
+  Contient les briques visuelles de l'application (ce que l'utilisateur voit et avec lequel il interagit : boutons, formulaires, tableaux, cartes...).
+  Un composant regroupe en général 3 fichiers :
+  - .html : la structure de la page/zone
+  - .css  : le style visuel
+  - .ts   : la logique d'affichage (réagir aux clics, formater des textes, appeler un service)
+
+Exemples dans Krono :
+  - components/weather/ : affiche la météo (barre de recherche, température actuelle, prévisions 24h et 7 jours).
+  - components/gps-distance-tracker/ : affiche le tracker GPS (sélecteur de sport, poids, date/heure, distance, calories, boutons Démarrer/Arrêter, historique).
+
+À retenir : Un component NE fait PAS d'appels HTTP directs ni de gros calculs métier ; il délègue ça aux services.
+
+
+2. models/ (La forme des données / les interfaces TypeScript)
+--------------------------------------------------------------------
+Rôle :
+  Contient uniquement des types et des interfaces TypeScript. Il n'y a aucune logique exécutable ici : c'est juste le "plan" (le contrat) qui décrit à quoi ressemblent les objets manipulés dans l'app.
+  Ça permet à TypeScript de vérifier qu'on ne fait pas d'erreur de nom de propriété ou de type.
+
+Exemples dans Krono :
+  - models/weather.ts : décrit la structure des réponses de l'API Open-Meteo (OpenMeteoGeocodingResponse, OpenMeteoForecastResponse) et des données prêtes pour l'affichage (WeatherDashboardData, HourlyForecast, DailyForecast).
+  - models/gps-trip.ts : décrit un point GPS (GpsPoint), un sport (SportPreset, SportType) et un trajet sauvegardé (SavedTrip).
+
+À retenir : Un model ne contient que des "interface" et "type".
+
+
+3. services/ (La logique métier, les données et les APIs)
+--------------------------------------------------------------------
+Rôle :
+  Contient les classes @Injectable({ providedIn: 'root' }) qui gèrent :
+  - les appels réseau / APIs externes (HttpClient)
+  - l'état partagé de l'application (données conservées même si on change de page)
+  - le stockage local (localStorage)
+  - les capteurs du navigateur (navigator.geolocation) et calculs métier (calories, distance totale)
+
+Exemples dans Krono :
+  - services/weather.ts (WeatherService) : appelle l'API Open-Meteo pour trouver la ville et récupérer la météo, puis transforme la réponse brute en données prêtes pour WeatherComponent.
+  - services/gps-distance.ts (GpsDistanceService) : gère le chrono, écoute le GPS du téléphone, calcule la distance et les calories, et sauvegarde les trajets dans localStorage.
+
+À retenir : Un service est indépendant de l'HTML ; il fournit les données et actions aux components.
+
+
+4. utils/ (Les petites fonctions utilitaires pures)
+--------------------------------------------------------------------
+Rôle :
+  Contient des fonctions simples, réutilisables et "pures" (une entrée -> une sortie, sans dépendre d'Angular, ni d'API, ni d'état global).
+
+Exemples dans Krono :
+  - utils/weather-code.ts (getWeatherInfo) : prend un code météo numérique WMO (ex: 0, 61, 95) et renvoie une icône + un libellé en français.
+  - utils/haversine.ts (haversineKm) : prend deux coordonnées GPS (lat1, lon1, lat2, lon2) et renvoie la distance en kilomètres à la surface de la Terre.
+
+À retenir : Si une fonction n'a besoin ni d'Angular (@Injectable), ni du DOM, ni d'HTTP, et fait juste un calcul ou une conversion, sa place est dans utils/.
+
+
+RÉSUMÉ EN UNE PHRASE CHACUN :
+- models/     : "À quoi ressemblent mes données ?"
+- utils/      : "Petits outils de calcul/conversion réutilisables."
+- services/   : "Récupérer, calculer et stocker les données."
+- components/ : "Afficher les données à l'écran et gérer les clics."
