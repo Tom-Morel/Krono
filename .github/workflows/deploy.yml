@@ -1,0 +1,44 @@
+name: Deploy Krono to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Krono/krono.client/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Krono/krono.client
+        run: npm ci
+
+      - name: Build Angular app
+        working-directory: Krono/krono.client
+        run: npx ng build --base-href /Krono/
+
+      - name: Add SPA 404 fallback
+        run: cp Krono/krono.client/dist/krono.client/browser/index.html Krono/krono.client/dist/krono.client/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Krono/krono.client/dist/krono.client/browser
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

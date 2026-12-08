@@ -1,0 +1,144 @@
+.tracker {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #f8fafc;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0 0 1rem;
+}
+
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+  .history-header .card-title {
+    margin: 0;
+  }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stat-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+
+.km-main {
+  font-size: 2.4rem;
+  color: #38bdf8;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-toggle {
+  flex: 1 1 200px;
+  font-size: 1.05rem;
+  background: #22c55e;
+  color: #052e16;
+}
+
+  .btn-toggle.running {
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+.btn-secondary {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.btn-delete {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.status {
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+.points-list {
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  background: rgba(15, 23, 42, 0.5);
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+
+.trip-item {
+  border-top: 1px solid #334155;
+  padding: 0.7rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+  .trip-item:first-child {
+    border-top: none;
+  }
+
+.trip-meta {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
