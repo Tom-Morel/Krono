@@ -4,6 +4,10 @@
     text-align: center;
 }
 
+main {
+  padding-top: 80px; /* Ajustez selon la hauteur réelle de votre header fixe */
+}
+
 th, td {
     padding-left: 1rem;
     padding-right: 1rem;

@@ -1,0 +1,113 @@
+<div class="weather-app">
+  <!-- Recherche + bouton actualiser -->
+  <header class="top-bar">
+    <form class="search-box" (ngSubmit)="loadWeather()">
+      <input type="text"
+             [(ngModel)]="cityQuery"
+             name="cityQuery"
+             placeholder="Rechercher une ville (ex: Rouen, Paris, Lyon)..."
+             aria-label="Rechercher une ville" />
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? '...' : 'Rechercher' }}
+      </button>
+      <button type="button"
+              class="refresh-btn"
+              (click)="loadWeather()"
+              [disabled]="loading()"
+              title="Actualiser">
+        ↻
+      </button>
+    </form>
+  </header>
+
+  @if (loading() && !data()) {
+  <div class="status-card">Chargement des données météo...</div>
+  } @else if (error()) {
+  <div class="status-card error-card">{{ error() }}</div>
+  } @else if (data(); as w) {
+  <!-- Résumé actuel -->
+  <section class="hero-card">
+    <div>
+      <p class="eyebrow">{{ w.city }} · {{ w.days[0]?.dateLabel }}</p>
+      <div class="hero-main">
+        <span class="hero-icon">{{ w.currentIcon }}</span>
+        <span class="hero-temp">{{ w.currentTemp }}°C</span>
+      </div>
+      <p class="hero-desc">{{ w.currentLabel }}</p>
+    </div>
+    <div class="hero-meta">
+      <span>Min : <strong>{{ w.days[0]?.tempMin }}°C</strong></span>
+      <span>Max : <strong>{{ w.days[0]?.tempMax }}°C</strong></span>
+      <span>Pluie : <strong>{{ w.days[0]?.precipProb }}%</strong></span>
+    </div>
+  </section>
+
+  <!-- 1. Météo heure par heure -->
+  <section class="section-card">
+    <div class="section-header">
+      <div>
+        <h2>Heure par heure</h2>
+        <span class="hint">Prochaines 24h</span>
+      </div>
+    </div>
+
+    <div class="hourly-strip" role="list">
+      @for (hour of w.hourly; track hour.time) {
+      <article class="hour-tile" [class.is-now]="hour.isNow" role="listitem">
+        <span class="hour-time">{{ hour.hourLabel }}</span>
+        <span class="hour-icon" [title]="hour.label">{{ hour.icon }}</span>
+        <strong class="hour-temp">{{ hour.temp }}°C</strong>
+        <span class="hour-rain">💧 {{ hour.precipProb }}%</span>
+      </article>
+      }
+    </div>
+  </section>
+
+  <!-- 2. Prévisions sur 7 jours (rétractable) -->
+  <section class="section-card">
+    <div class="section-header">
+      <div>
+        <h2>Prévisions sur 7 jours</h2>
+        <span class="hint">Aujourd'hui + 6 jours</span>
+      </div>
+
+      <button type="button"
+              class="expand-btn"
+              [class.is-expanded]="daysExpanded()"
+              (click)="toggleDays()"
+              [attr.aria-expanded]="daysExpanded()">
+        <span></span>
+        <span class="chevron" [class.rotated]="!daysExpanded()">▾</span>
+      </button>
+    </div>
+
+    @if (daysExpanded()) {
+    <ul class="days-list">
+      @for (d of w.days; track d.date) {
+      <li class="day-row">
+        <div class="day-name-col">
+          <span class="day-title">{{ d.dayLabel }}</span>
+          <span class="day-sub">{{ d.dateLabel }}</span>
+        </div>
+
+        <div class="day-weather-col">
+          <span class="day-icon" [title]="d.label">{{ d.icon }}</span>
+          <span class="day-rain">💧 {{ d.precipProb }}%</span>
+        </div>
+
+        <div class="day-temp-col">
+          <span class="temp-min">{{ d.tempMin }}°</span>
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill"
+                 [style.marginLeft.%]="barOffset(d.tempMin)"
+                 [style.width.%]="barWidth(d.tempMin, d.tempMax)"></div>
+          </div>
+          <span class="temp-max">{{ d.tempMax }}°</span>
+        </div>
+      </li>
+      }
+    </ul>
+    }
+  </section>
+  }
+</div>
