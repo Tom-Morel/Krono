@@ -1,7 +1,17 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .weather-app {
+  width: 100%;
   max-width: 780px;
+  min-width: 0;
   margin: 0 auto;
   padding: 16px;
+  box-sizing: border-box;
   font-family: system-ui, -apple-system, sans-serif;
   color: #0f172a;
   display: flex;
@@ -299,8 +309,44 @@
 }
 
 @media (max-width: 540px) {
+  .weather-app {
+    padding: 12px;
+  }
+
+  .search-box input {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .search-box button {
+    padding: 10px 11px;
+  }
+
+  .search-box .refresh-btn {
+    padding: 10px;
+  }
+
+  .hero-card,
+  .section-card {
+    padding: 14px 12px;
+  }
+
   .day-row {
-    grid-template-columns: 95px 82px 1fr;
-    gap: 8px;
+    grid-template-columns: 68px 74px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .day-weather-col {
+    gap: 4px;
+  }
+
+  .temp-min,
+  .temp-max {
+    width: 22px;
+    font-size: 0.78rem;
+  }
+
+  .day-temp-col {
+    gap: 4px;
   }
 }

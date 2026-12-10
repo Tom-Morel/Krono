@@ -1,83 +1,115 @@
 # Krono
 
-Application web full-stack développée avec **Angular 22** (frontend) et **ASP.NET Core / .NET 10** (backend).
+Krono est une application de suivi d’activités sportives et de consultation météo. Le dépôt contient un client **Angular 22**, un backend **ASP.NET Core / .NET 10** et un projet mobile **Android basé sur Capacitor 9**.
 
-## Ce qui a été réalisé
+## Fonctionnalités
 
-### 1. Structure générale & Navigation
-- **Mise en page principale** (`Krono/krono.client/src/app/app.html`) articulée autour d'un en-tête (`app-header`), d'une zone de contenu dynamique (`<router-outlet />`) et d'une barre de navigation en pied de page (`app-footer`).
-- **En-tête (`app-header`)** : affiche le logo (`/images/Logo.png`), le titre **Krono** et un bouton **Paramètres** ouvrant une fenêtre modale (squelette de popup).
-- **Pied de page (`app-footer`)** : barre de navigation permettant d'accéder aux différentes pages de l'application.
-- **Routage (`app-routing-module.ts`)** :
-  - `/` : Page d'accueil (`HomePage`)
-  - `/login_page` : Page de connexion (`LoginPage`)
-  - `/add_activity` : Ajout d'une activité (`AddActivity`)
-  - `/activities` : Liste des activités (`Activities`)
-  - `**` : Redirection vers l'accueil
+### Météo
+La page d’accueil affiche les conditions météo et les prévisions fournies par les API publiques [Open-Meteo](https://open-meteo.com/) :
+- Recherche d’une ville (Rouen par défaut) et actualisation des données.
+- Conditions actuelles, avec température, icône et description.
+- Prévisions horaires pour les prochaines 24 heures.
+- Prévisions quotidiennes sur 7 jours, dans une section repliable.
+- Interface adaptée aux petits écrans.
 
-### 2. Tableau de bord Météo (Page d'accueil)
-La page d'accueil (`HomePage`) embarque le composant `app-weather` connecté aux APIs publiques **Open-Meteo** via `WeatherService` (`Krono/krono.client/src/app/services/weather.ts`) :
-- **Géocodage & recherche de ville** : recherche par nom de ville (ex. `Rouen` chargée par défaut au démarrage) via `geocoding-api.open-meteo.com`, avec bouton d'actualisation.
-- **Météo actuelle** : affichage de la température courante, de l'icône et du libellé météo (traduits depuis le code WMO via `getWeatherInfo` dans `app/utils/weather-code.ts`), ainsi que les températures min/max et la probabilité de pluie du jour.
-- **Prévisions heure par heure** : bandeau des prochaines 24 heures (à partir de l'heure courante, libellé `Maint.` pour l'heure actuelle) avec température et risque de précipitations.
-- **Prévisions sur 7 jours** : section rétractable affichant chaque jour avec icône, probabilité de pluie et barre visuelle de plage de températures min/max.
+Le service Angular effectue directement les appels aux API de géocodage et de prévisions Open-Meteo. Les descriptions et icônes sont associées aux codes météo WMO dans `Krono/krono.client/src/app/utils/weather-code.ts`.
 
-### 3. Pages en attente d'implémentation (squelettes)
-Les pages suivantes sont créées et routées, mais leur contenu reste à développer :
-- `login-page` : page de connexion (template vide).
-- `add-activity` : formulaire d'ajout d'activité (placeholder Angular).
-- `activities` : consultation des activités (placeholder Angular).
+### Suivi GPS et activités
+La page `/add_activity` contient un suivi d’activité utilisant la géolocalisation du navigateur :
+- Sports proposés : marche, course, vélo, natation et autre.
+- Mesure de la distance, de la durée et estimation des calories à partir du poids et du sport sélectionné.
+- Historique des activités, possibilité de supprimer une activité et export CSV.
+- Poids et activités enregistrés localement dans le navigateur (`localStorage`), sans synchronisation avec un compte ou le backend.
 
-### 4. Backend (`Krono.Server`)
-- Projet **ASP.NET Core (.NET 10)** configuré avec `Microsoft.AspNetCore.SpaProxy` pour servir et lancer automatiquement le client Angular (`https://localhost:63976`) en développement.
-- Support OpenAPI activé en environnement `Development`.
-- Contient actuellement le contrôleur modèle `WeatherForecastController` (`/weatherforecast`), proxifié dans `krono.client/src/proxy.conf.js`.
+Le suivi nécessite l’autorisation d’accès à la position. La géolocalisation est généralement disponible uniquement dans un contexte sécurisé (HTTPS ou `localhost`).
 
----
+### Navigation et pages
+Les routes définies dans `Krono/krono.client/src/app/app-routing-module.ts` sont :
+- `/` : accueil et météo.
+- `/add_activity` : suivi GPS et calories.
+- `/activities` : page provisoire.
+- `/login_page` : page provisoire de connexion.
+- Toute route inconnue redirige vers l’accueil.
 
-## Structure du projet
+L’en-tête affiche le logo et un bouton Paramètres dont la fenêtre est encore un squelette. Le pied de page propose les liens de navigation.
+
+## Technologies et structure
 
 ```text
-Krono/
-├── Krono.slnx                  # Solution Visual Studio
-├── Krono.Server/               # Backend ASP.NET Core (.NET 10)
-│   ├── Controllers/
-│   ├── Properties/
-│   ├── Program.cs
-│   └── Krono.Server.csproj
-└── krono.client/               # Frontend Angular 22
-    ├── public/images/
-    ├── src/app/
-    │   ├── components/         # header, footer, weather
-    │   ├── models/             # Interfaces TypeScript (weather.ts)
-    │   ├── pages/              # home-page, login-page, add-activity, activities
-    │   ├── services/           # WeatherService (appels Open-Meteo)
-    │   └── utils/              # Mapping des codes météo (weather-code.ts)
-    ├── angular.json
-    └── package.json
+.
+├── .github/workflows/          # Déploiement GitHub Pages et build Android
+├── android/                    # Projet Android Gradle / Capacitor
+├── capacitor.config.json       # Configuration de l’application mobile
+├── package.json                # Dépendances Capacitor
+├── Krono/
+│   ├── Krono.slnx
+│   ├── Krono.Server/           # Backend ASP.NET Core (.NET 10)
+│   │   ├── Controllers/        # WeatherForecastController (exemple)
+│   │   └── Program.cs
+│   └── krono.client/           # Client Angular 22
+│       ├── public/images/      # Ressources web, dont le logo
+│       └── src/app/
+│           ├── components/     # En-tête, pied de page, météo et suivi GPS
+│           ├── models/         # Modèles météo et activités GPS
+│           ├── pages/          # Accueil, connexion, ajout et liste d’activités
+│           ├── services/       # Services Open-Meteo et GPS
+│           └── utils/          # Codes météo et calcul de distance
+└── README.md
 ```
 
----
+Le backend expose le contrôleur d’exemple `WeatherForecastController` et l’OpenAPI en environnement de développement. La météo et les activités décrites ci-dessus ne sont pas gérées par ce backend : les appels météo vont directement à Open-Meteo et les activités restent dans le stockage local du navigateur.
 
-## Lancer le projet en local
+## Prérequis
 
-### Prérequis
-- [.NET 10 SDK](https://dotnet.microsoft.com/)
 - [Node.js et npm](https://nodejs.org/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/) pour lancer le backend
+- Java/JDK et Android SDK pour compiler l’application Android
 
-### Démarrage complet (Backend + Frontend via SpaProxy)
-Vous pouvez ouvrir `Krono/Krono.slnx` dans Visual Studio et démarrer `Krono.Server`, ou lancer en ligne de commande :
+## Lancer le client Angular
+
+```powershell
+cd Krono/krono.client
+npm ci
+npm start
+```
+
+Pour compiler le client :
+
+```powershell
+cd Krono/krono.client
+npm run build
+```
+
+### Lancer via le backend
+
+Ouvrir `Krono/Krono.slnx` dans Visual Studio et démarrer `Krono.Server`, ou lancer :
 
 ```powershell
 cd Krono/Krono.Server
 dotnet run
 ```
 
-Le serveur démarre et lance automatiquement `npm start` dans `Krono/krono.client` via le SpaProxy.
+En développement, le SpaProxy démarre le client Angular avec `npm start` sur `https://localhost:63976`.
 
-### Démarrage du frontend Angular seul
+## Compiler l’application Android
+
+Depuis la racine du dépôt, après avoir installé les dépendances du client et construit celui-ci :
+
 ```powershell
 cd Krono/krono.client
-npm install
-npm start
+npm ci
+npm run build
+cd ..\..
+npm ci
+npx cap sync android
+cd android
+.\gradlew.bat assembleDebug
 ```
+
+L’APK debug est généré dans `android/app/build/outputs/apk/debug/app-debug.apk`. La configuration Capacitor (`capacitor.config.json`) utilise le build web situé dans `Krono/krono.client/dist/krono.client/browser`.
+
+## Déploiement et tests
+
+- `.github/workflows/deploy.yml` est configuré pour construire le client et le déployer sur GitHub Pages lors d’un push sur `main` ou d’un déclenchement manuel.
+- `.github/workflows/build-apk.yml` est destiné à générer et publier un APK debug lors d’un push sur `main`.
+- Le client propose `npm test` pour lancer les tests Angular.

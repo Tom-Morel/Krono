@@ -1,0 +1,5 @@
+{
+  "appId": "com.tommorel.krono",
+  "appName": "Krono",
+  "webDir": "Krono/krono.client/dist/krono.client/browser"
+}
